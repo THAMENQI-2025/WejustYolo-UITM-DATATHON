@@ -1,11 +1,11 @@
 BEYOND COVERAGE: CONNECTIVITY INTELLIGENCE MALAYSIA
-Team WejustYolo · MDIT Datathon 2026 · last updated 27 Nov 2026
+Team WejustYolo · MDIT Datathon 2026 · last updated 29 Nov 2026
 
 A dashboard that finds rural communities that are "covered" on paper but not truly connected, and shows where
 connectivity investment is needed most, which candidate technologies fit each kind of settlement, and the
 estimated cost where a public cost source exists.
 
-Live dashboard: https://wejustyolo-uitm-datathon-beyond-coverage.streamlit.app/
+Live dashboard: https://wejustyolo-uitm-datathon-beyond-coverage.streamlit.app
 
 Package contents
   Data Product.pdf      screenshots of every page and key views, in page order, one-line caption each
@@ -32,10 +32,12 @@ Browser: any recent Chrome, Edge, Firefox or Safari. The 3D map needs WebGL (on 
 5.2 STEP BY STEP
 ----------------
 A. Open the live dashboard
-  1. Open https://wejustyolo-uitm-datathon-beyond-coverage.streamlit.app/ in a browser.
-  2. Use the menu on the left (on a phone: the >> button at the top left). It is grouped as a route:
+  1. Open https://wejustyolo-uitm-datathon-beyond-coverage.streamlit.app in a browser.
+  2. Use the menu on the left. It is grouped as a route and always shows every page under its group heading
+     (the headings do not collapse):
      Start here (Overview) -> Explore (Sarawak map, District profile, Schools) -> Plan (Where to invest)
      -> About the data (Method & limitations).
+     On a phone (narrow screen) the sidebar is hidden, so the same grouped menu appears at the top of each page.
 
 B. Page-by-page guide (follow the menu from top to bottom)
   Reading aids on every page
@@ -68,22 +70,34 @@ B. Page-by-page guide (follow the menu from top to bottom)
      Try: pick Kanowit -> "Open Kanowit in District profile".
   3. District profile
      - Pick a state and a district (or arrive from the map).
-     - "What to do" box: need rank with its range, one card per settlement type (settlements, people offline,
-       candidate technologies, cost or "not costed"), the reference cost and the checks to make on the ground.
-       "Download action plan (CSV)" gives one row per rural settlement.
+     - "What to do" box:
+       1. Need score in plain words first (for example "Kanowit has the highest need in Sarawak (#1 of 44) and
+          Malaysia (#1 of 164)" and "Its rank in Sarawak stays between 1 and 9 however we weight the four factors"),
+          then the technical rank line with its 5th-95th percentile range. Small-sample districts show a
+          low-confidence warning in plain words first.
+       2. One card per settlement type (settlements, people offline, candidate technologies, cost or "not costed").
+       3. Checks to make on the ground. The box shows no tower-or-satellite total.
+       "Download action plan (CSV)" gives one row per rural settlement (cost-basis columns cost_basis_main and
+       cost_basis_lite are for costing only).
      - Tabs: "Settlements" (every rural settlement by school name, sortable, CSV) · "Households & speeds" (household
        access with margin of error, speeds, context) · "Need score" (rank, range and the four indicators) ·
-       "Reference cost" (the tower-or-satellite cost screen used in the rankings, with sensitivity cases).
+       "Reference cost" (the tower-or-satellite cost screen used in the rankings, with sensitivity cases; its counts
+       are labelled "Towers (cost basis)", "Satellite (cost basis)" and "Cost basis (for costing only)": the
+       suggested fix is the settlement type above, not this cost basis).
   4. Schools
      - Schools without fibre by state, as stated in Parliament (Hansard, 11 Nov 2026).
      - Map of MOE schools; pick a state. Switch on the "screening layer" to see schools with no fixed-broadband
        test nearby (low confidence). The table beside it compares that screen with Parliament's figures.
   PLAN
   5. Where to invest
-     - The reference cost, shown once with its range; the sensitivity cases are in "Range and sensitivity cases".
-     - Need score (the main ranking) vs people reached per RM1m, for Sarawak or all Malaysia, with the Residential
-       or Lite satellite plan. Click a bubble to open that district.
+     - Opens with the need ranking: Need score (the main ranking) vs people reached per RM1m, for Sarawak or all
+       Malaysia, with the Residential or Lite satellite plan. Bubbles are coloured by each district's most common
+       settlement type (among settlements without a nearby network); the three highest-need districts are labelled.
+       Click a bubble to open that district.
      - Ranks with ranges (table, CSV download).
+     - Reference cost, in a collapsed panel after the table ("Reference cost: towers or satellite only. Not a total
+       and not a recommendation"): RM0.44bn (RM0.29-0.57bn) for all Malaysia, the cost if every settlement without a
+       nearby network were served by towers or satellite only; sensitivity cases are listed inside the panel.
      - Budget planner: move the slider to set a five-year budget; districts are funded in order of need. A screening
        tool, not a funding recommendation.
   ABOUT THE DATA
