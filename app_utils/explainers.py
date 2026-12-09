@@ -142,7 +142,7 @@ def grouping_flow() -> None:
         ("E", "Is the mobile signal good nearby?",
          f"At least {mq['min_tests']} mobile speed tests within {mq['search_km']} km, averaging at least "
          f"{mq['good_min_mbps']} Mbps (the JENDELA target)."),
-        ("D", f"Is it more than {th['road_km']} km from a road, or on steep ground?",
+        ("D", f"Is it more than {th['road_km']} km straight-line distance to a road, or on steep ground?",
          f"Steep = average slope of {th['steep']}° or more around the school."),
         ("C", "Otherwise", "A small village that a road reaches, with weak or untested mobile signal."),
     ]

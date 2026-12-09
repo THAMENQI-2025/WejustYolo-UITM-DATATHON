@@ -197,12 +197,11 @@ NO_OFFLINE = "DOSM data show no rural households without home internet here (or 
 
 # --- finals wording notes (CHANGELOG_FINALS.md): text only; every number is read from data/ or config/ ---
 SERVABLE_TYPES = "types A + E: network nearby + good mobile signal"
-TYPE_C_NOT_COSTED = ("Not costed: likely cheaper options such as small cells or community Wi-Fi need cost data we "
-                     "don't have yet.")
-TYPE_C_SHORT = "not costed (no cost data yet for small cells or community Wi-Fi)"
+TYPE_C_NOT_COSTED = "Not costed yet: we don't have a reliable Malaysian small-cell price."
+TYPE_C_SHORT = "not costed yet (no reliable Malaysian small-cell price)"
 ROAD_LABEL = "Straight-line distance to road (km)"
 ROAD_NOTE = ("Measured in a straight line, not along roads. Rivers and terrain are not counted, so real travel "
-             "distance is usually longer.")
+             "is usually longer.")
 SCHOOL_LIST_NOTE = ("School list: MOE, June 2022. Some schools may have opened, closed or changed since then "
                     "(about 4.5-year gap).")
 VILLAGE_EST_SHORT = "Est. (district average)"
@@ -214,21 +213,22 @@ def proxy_caution() -> str:
     v = data.csv("schools_validation")
     t = v[v.state.str.startswith("Total")]
     if t.empty:
-        return ("Caution: this share is probably too high. A fixed-broadband test tile within 2 km does not "
-                "guarantee the village is actually connected.")
+        return ("Caution: this share is probably too high. A network within 2 km does not guarantee the village "
+                "itself is connected.")
     t = t.iloc[0]
     return (f"Caution: this share is probably too high. Our 2 km school check flags {int(t.est_2km):,} schools as "
-            f"lacking a nearby network, while Parliament (Hansard) lists {int(t.hansard_no_fibre):,}: our check finds "
-            f"{abs(t.pct_diff_2km):.0f}% fewer. A tile within 2 km does not guarantee the village is actually connected.")
+            f"having no fixed broadband nearby, about {abs(t.pct_diff_2km):.0f}% fewer than the "
+            f"{int(t.hansard_no_fibre):,} schools without fibre that Parliament (Hansard) lists. A network within 2 km "
+            "does not guarantee the village itself is connected.")
 
 
 def village_size_note() -> str:
     """Equal-split caveat; the break-even is read from config/costs.yaml (same formula as the Method page)."""
     from app_utils.explainers import _thresholds  # lazy: explainers imports ui
     be = _thresholds()["breakeven"]
-    return ("Village size is estimated by splitting the district's rural households equally across its rural "
-            "schools. Real villages vary, so some may fall on the other side of the "
-            f"{be:.0f}-household tower break-even.")
+    return ("Village size is estimated by splitting the district's offline rural households equally across its "
+            "rural schools (a district average). Real villages vary, so some may fall on the other side of the "
+            f"{be:.0f} unconnected-household tower break-even (Residential satellite plan).")
 
 
 def small_note(text: str) -> None:

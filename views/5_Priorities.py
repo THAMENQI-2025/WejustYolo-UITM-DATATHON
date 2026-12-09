@@ -248,9 +248,8 @@ else:
                          help="Up to the estimated five-year cost of every planned tower and satellite settlement in "
                               "this selection.")
     st.caption("Uses the reference cost (towers or satellite only) for every settlement without a nearby network "
-               "(types B, C, D and E). Type C villages are priced using tower/satellite costs, so this is an upper "
-               "estimate. Cheaper options could lower it: small cells or community Wi-Fi, which have no public price "
-               "yet.")
+               "(types B, C, D and E). Type C villages use tower/satellite costs as a stand-in, so this is an upper "
+               "estimate. Small cells would likely be cheaper, but have no reliable Malaysian price yet.")
     budget = budget_m * 1e6
     # fund in order and stop at the first settlement the rest of the budget cannot cover, so need order is kept
     funded = q[q["cum_cost"] <= budget + 0.5]

@@ -215,7 +215,7 @@ st.markdown("""
 - **No tower locations and no fibre routes:** neither is public, so "network nearby" relies on where people ran speed tests.
 - **No indoor signal:** Ookla tests and coverage figures say little about signal inside buildings.
 - **Terrain is a proxy:** slope near the school, not a line-of-sight or radio model; forest cover is not included.
-- **Road distance is straight-line**, not along roads, and depends on how complete OpenStreetMap is in rural Borneo; rivers and terrain are not counted, so real travel distance is usually longer.
+- **Road distance is straight-line**, not along roads, and depends on how complete OpenStreetMap is in rural Borneo; rivers and terrain are not counted, so real travel is usually longer.
 """)
 
 # --- 6. Confidence labels
