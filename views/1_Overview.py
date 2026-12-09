@@ -44,13 +44,14 @@ with st.container(border=True):
         f"{ui.fmt_pct(val('Malaysia', 'fixed_broadband', 'rural'))} of rural homes have fixed broadband "
         f"(DOSM {year}): two different indicators, not a measured gap.",
         f"2. **{in_ten(mys_s['share']).capitalize()} rural settlements nationally ({in_ten(sar_s['share'])} in "
-        f"Sarawak) appear servable through existing networks** (take-up support or home broadband over the mobile "
-        f"network, FWA); only ~{mys_s['new']:,} ({sar_s['new']:,} in Sarawak) appear to need new infrastructure. "
-        "*Proxy-based estimates.* " + ui.conf_badge("indicative"),
+        f"Sarawak) appear servable through existing networks** ({ui.SERVABLE_TYPES}: take-up support or home "
+        f"broadband over the mobile network, FWA); only ~{mys_s['new']:,} ({sar_s['new']:,} in Sarawak) appear to "
+        "need new infrastructure. *Proxy-based estimates.* " + ui.conf_badge("indicative"),
         f"3. **{int(h_tot.schools_without_fibre):,} of {int(h_tot.schools_total):,} schools in six states lack fibre**"
         + (f", {int(h_sar.schools_without_fibre.iloc[0]):,} of them in Sarawak" if len(h_sar) else "")
         + f" (Hansard, Dewan Rakyat, {data.hansard_date()}).",
     ]), unsafe_allow_html=True)
+    ui.small_note("Finding 2: " + ui.proxy_caution())
     if top_sar:
         st.markdown(f"<span style='color:{ui.INK_2};font-size:0.9rem'><b>Try:</b> Sarawak map → pick {top_sar} "
                     f"(Sarawak's highest need) → <i>Open {top_sar} in District profile</i>.</span>", unsafe_allow_html=True)
@@ -163,16 +164,18 @@ scope = st.radio("Area", ["All Malaysia", "Sarawak"], horizontal=True, key="ov_t
 ts = data.type_summary(scope)
 sv = data.servable_share(scope)
 ui.finding(f"{ui.about_one_in(sv['share']).capitalize()} rural settlements {'nationally' if scope == 'All Malaysia' else 'in Sarawak'} "
-           f"could be served through existing networks; ~{sv['new']:,} need new infrastructure",
+           f"could be served through existing networks (types A + E); ~{sv['new']:,} need new infrastructure",
            "What would close the rural gap: settlement types and candidate technologies (screening), estimates")
 explainers.settlements_bar(scope)
+ui.small_note(ui.proxy_caution())
 with st.expander("How settlements are grouped"):
     explainers.grouping_flow()
 if len(ts):
     rows = []
     for t in ts.itertuples():
         if t.type_cost_basis == ui.NOT_COSTED or not ui.isnum(t.type_cost_5yr_rm):
-            cost = ui.NOT_COSTED if t.settlements else ui.DASH
+            cost = ((ui.TYPE_C_NOT_COSTED if t.settlement_type == "C" else ui.NOT_COSTED) if t.settlements
+                    else ui.DASH)
         else:
             cost = f"{ui.fmt_rm(t.type_cost_5yr_rm)} ({t.type_cost_basis.split(',')[0]})"
         swatch = f"<span style='color:{ui.TYPE_COLOURS.get(t.settlement_type, ui.MUTED)}'>●</span>"
@@ -190,6 +193,8 @@ if len(ts):
                           + ["| " + " | ".join(r_) + " |" for r_ in rows]), unsafe_allow_html=True)
     ui.what(["One settlement per rural MOE school, grouped by simple rules on fixed network nearby, demand, "
              "mobile signal, terrain and road distance (proxies; see Method & limitations).",
+             ui.SCHOOL_LIST_NOTE,
+             ui.village_size_note(),
              "Candidate technologies are a screening list, not a recommendation; a site survey decides.",
              "Costs only where we have a cited public unit cost: tower, satellite per household, FWA retail plan. "
              "Small cells, community Wi-Fi sites and microwave links have no public cost source, so they are not costed.",

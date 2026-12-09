@@ -137,7 +137,8 @@ def grouping_flow() -> None:
         ("A", f"Is a fixed (cable or fibre) network within {fk}?",
          f"Our proxy: an Ookla fixed-broadband speed test within {fk} of the school."),
         ("B", f"Are there at least {th['breakeven']:.0f} homes without internet?",
-         "Enough homes for a tower to cost less than satellite dishes over five years (cost screen)."),
+         "Enough homes for a tower to cost less than satellite dishes over five years (cost screen). Homes per "
+         "village are a district average, so a village near this line could fall on either side."),
         ("E", "Is the mobile signal good nearby?",
          f"At least {mq['min_tests']} mobile speed tests within {mq['search_km']} km, averaging at least "
          f"{mq['good_min_mbps']} Mbps (the JENDELA target)."),
@@ -200,7 +201,8 @@ def settlements_bar(scope: str) -> None:
     ex = sv["existing"]
     fig.add_shape(type="line", x0=0, x1=ex, y0=0.52, y1=0.52, line=dict(color=ui.INK_2, width=1.5))
     st.markdown(f"<div style='font-size:0.85rem;color:{ui.INK};margin:0 0 -0.7rem 4px'>"
-                f"{ui.about_one_in(sv['share'])} servable through existing networks (A + E, proxy-based)</div>",
+                f"{ui.about_one_in(sv['share'])} servable through existing networks ({ui.SERVABLE_TYPES}; "
+                "proxy-based)</div>",
                 unsafe_allow_html=True)
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     st.markdown("<div style='font-size:0.8rem;color:" + ui.INK_2 + ";margin-top:-0.8rem;display:flex;flex-wrap:wrap;"
