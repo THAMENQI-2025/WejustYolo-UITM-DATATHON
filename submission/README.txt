@@ -21,14 +21,15 @@ a public cost source exists.
 
 PACKAGE CONTENTS
 ----------------
-  Data Product.pdf        screenshots of every page and key views, in page order,
-                          one-line caption each (reflects the 29 Nov submission;
-                          10 Dec wording updates apply to the live dashboard)
+  Data Product.pdf        submitted separately as WejustYolo_static_dashboard
+                          (29 Nov screenshots; 10 Dec wording updates apply
+                          to the live dashboard)
   README.txt              this file
   source/                 the code repository (without the Python environment)
   source/data/raw         the original downloaded datasets
   source/data/processed   the cleaned data the dashboard reads (CSV, plus
                           districts.geojson and two Ookla parquet files)
+  source/CHANGELOG_FINALS.md  full change log (10 Dec 2026)
 
 
 ================================================================================
@@ -252,12 +253,12 @@ C. RUN IT ON YOUR OWN COMPUTER
 5.4  LIMITATIONS AND ASSUMPTIONS
 ================================================================================
 
-- TWO DIFFERENT INDICATORS: network coverage of populated areas (99.71%,
+  - TWO DIFFERENT INDICATORS: network coverage of populated areas (99.71%,
     mainly outdoor, as stated by the Minister of Communications) and DOSM
     household internet access measure different things. We show them side by
     side and never subtract them into a "gap".
 
-- PROXIES MAY OVERSTATE "NETWORK NEARBY": "fixed network nearby" (types A + E),
+  - PROXIES MAY OVERSTATE "NETWORK NEARBY": "fixed network nearby" (types A + E),
     mobile signal quality and the schools screen come from where people ran
     Ookla speed tests, not from operator coverage maps. Caution: our 2 km
     school check flags 786 schools as having no fixed broadband nearby, about
@@ -265,12 +266,12 @@ C. RUN IT ON YOUR OWN COMPUTER
     lists for these 6 states (443 vs 759 in Sarawak). A network within 2 km
     does not guarantee the village itself is connected.
 
-- ROAD DISTANCE & TERRAIN: terrain is a mean slope from a ~38 m elevation
+  - ROAD DISTANCE & TERRAIN: terrain is a mean slope from a ~38 m elevation
     model; road distance is shown as "Straight-line to road (km)" — measured in
     a straight line to the nearest mapped road, not along roads. Rivers and
     terrain are not counted, so real travel is usually longer.
 
-- VILLAGE SIZE & ESTIMATES: costs, people without home internet per settlement,
+  - VILLAGE SIZE & ESTIMATES: costs, people without home internet per settlement,
     settlement types, people reached per RM1m and school flags are our
     estimates (labelled Indicative or Low confidence). Village size is
     estimated by splitting the district's offline rural households equally
@@ -278,7 +279,7 @@ C. RUN IT ON YOUR OWN COMPUTER
     may fall on the other side of the 144 unconnected-household tower
     break-even (Residential satellite plan).
 
-- COSTS ONLY WHERE A PUBLIC UNIT COST WAS FOUND (tower, satellite, a retail
+  - COSTS ONLY WHERE A PUBLIC UNIT COST WAS FOUND (tower, satellite, a retail
     FWA plan). Small cells (Type C) are "Not costed yet: we don't have a
     reliable Malaysian small-cell price." Take-up support, community Wi-Fi and
     microwave links also have no public cost source, so costs are never added
@@ -288,33 +289,33 @@ C. RUN IT ON YOUR OWN COMPUTER
     settlement without a nearby network were served by towers or satellite
     only.
 
-- THE SCHOOLS SCREEN IS LOW CONFIDENCE: against Parliament's figures it is off
+  - THE SCHOOLS SCREEN IS LOW CONFIDENCE: against Parliament's figures it is off
     by a large margin at state level (the error is shown on the Schools and
     Method pages). It is a screening list, not a count of schools without
     fibre.
 
-- SMALL SAMPLES: some districts' DOSM figures rest on small samples; they are
+  - SMALL SAMPLES: some districts' DOSM figures rest on small samples; they are
     flagged as low confidence and every rank is shown with a range.
 
-- NOT AVAILABLE: no tower locations, no fibre routes and no indoor signal data
+  - NOT AVAILABLE: no tower locations, no fibre routes and no indoor signal data
     are public, so the dashboard cannot model line-of-sight or indoor
     connectivity. The 3D terrain is context only.
 
-- SCHOOL LIST AGE & DATA YEARS: School list: MOE, June 2022. Some schools may
+  - SCHOOL LIST AGE & DATA YEARS: School list: MOE, June 2022. Some schools may
     have opened, closed or changed since then. Other datasets cover DOSM ICTHS
     2021-2025, Ookla 2026 Q3, Census 2020, OpenStreetMap Nov 2026, and Hansard
     11 Nov 2026 (every page footer lists them).
 
-- LICENCES: Ookla open data and EOxCloudless imagery are CC BY-NC-SA 4.0
+  - LICENCES: Ookla open data and EOxCloudless imagery are CC BY-NC-SA 4.0
     (non-commercial use only); OpenStreetMap data is ODbL (district boundaries
     in Sarawak, roads); OpenDOSM data is CC BY 4.0. Only aggregated public data
     are used; there is no personal data.
 
-- EXPERT INPUT: the settlement types and the "mainly outdoor" wording follow
+  - EXPERT INPUT: the settlement types and the "mainly outdoor" wording follow
     expert feedback from a telecom industry expert (Nov 2026). Candidate
     technologies are a screening list, not a recommendation; a site survey
     decides.
-```[cite: 2]
+```
 
 ================================================================================
 5.5  CHANGELOG
