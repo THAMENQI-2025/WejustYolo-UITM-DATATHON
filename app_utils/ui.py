@@ -199,11 +199,10 @@ NO_OFFLINE = "DOSM data show no rural households without home internet here (or 
 SERVABLE_TYPES = "types A + E: network nearby + good mobile signal"
 TYPE_C_NOT_COSTED = "Not costed yet: we don't have a reliable Malaysian small-cell price."
 TYPE_C_SHORT = "not costed yet (no reliable Malaysian small-cell price)"
-ROAD_LABEL = "Straight-line distance to road (km)"
+ROAD_LABEL = "Straight-line to road (km)"
 ROAD_NOTE = ("Measured in a straight line, not along roads. Rivers and terrain are not counted, so real travel "
              "is usually longer.")
-SCHOOL_LIST_NOTE = ("School list: MOE, June 2022. Some schools may have opened, closed or changed since then "
-                    "(about 4.5-year gap).")
+SCHOOL_LIST_NOTE = "School list: MOE, June 2022. Some schools may have opened, closed or changed since then."
 VILLAGE_EST_SHORT = "Est. (district average)"
 
 
