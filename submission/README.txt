@@ -95,7 +95,12 @@ B. PAGE-BY-PAGE GUIDE (follow the menu from top to bottom)
 
   1. OVERVIEW
     - "Start here" box: three key findings, and a link that opens the Sarawak
-      map at Sarawak's highest-need district.
+      map at Sarawak's highest-need district. The share of rural settlements
+      servable through existing networks is labelled "types A + E: network
+      nearby + good mobile signal" and carries a caution that it is probably
+      too high (our 2 km school check flags 786 schools as having no fixed
+      broadband nearby, about 33% fewer than the 1,180 schools without fibre
+      that Parliament lists).
     - "Covered is not the same as connected": the network reaches 99.71% of
       populated areas (mainly outdoor), yet some rural homes are still offline.
       Two different indicators, not a measured gap.
@@ -115,8 +120,8 @@ B. PAGE-BY-PAGE GUIDE (follow the menu from top to bottom)
   2. SARAWAK MAP
     - "3D terrain" (default): every dot is a rural settlement (one per rural
       school, named after it), coloured by settlement type. Hover a dot for its
-      type, candidate technologies, mobile signal, terrain, road distance,
-      people and cost. Drag to pan, scroll to zoom, right-drag (or two fingers)
+      type, candidate technologies, mobile signal, terrain, straight-line
+      distance to road, people (est., district average) and cost. Drag to pan, scroll to zoom, right-drag (or two fingers)
       to tilt.
     - Click a district, or pick one in the list under the map, to zoom to it.
       "Open <district> in District profile" goes to its full page.
@@ -138,15 +143,18 @@ B. PAGE-BY-PAGE GUIDE (follow the menu from top to bottom)
            four factors"), then the technical rank line with its 5th-95th
            percentile range. Small-sample districts show a low-confidence
            warning in plain words first.
-        2. One card per settlement type (settlements, people offline, candidate
-           technologies, cost or "not costed").
+        2. One card per settlement type (settlements, people offline (est.,
+           district average), candidate technologies, cost or "not costed";
+           type C reads "Not costed yet: we don't have a reliable Malaysian
+           small-cell price.").
         3. Checks to make on the ground. The box shows no tower-or-satellite
            total.
       "Download action plan (CSV)" gives one row per rural settlement
       (cost-basis columns cost_basis_main and cost_basis_lite are for costing
       only).
     - Tabs:
-        * "Settlements" (every rural settlement by school name, sortable, CSV)
+        * "Settlements" (every rural settlement by school name, sortable, CSV;
+          road column "Straight-line to road (km)")
         * "Households & speeds" (household access with margin of error, speeds,
           context)
         * "Need score" (rank, range and the four indicators)
@@ -181,6 +189,9 @@ B. PAGE-BY-PAGE GUIDE (follow the menu from top to bottom)
       sensitivity cases are listed inside the panel.
     - Budget planner: move the slider to set a five-year budget; districts are
       funded in order of need. A screening tool, not a funding recommendation.
+      Type C villages use tower/satellite costs as a stand-in, so this is an
+      upper estimate. Small cells would likely be cheaper, but have no
+      reliable Malaysian price yet.
 
 
   ---- ABOUT THE DATA ----
@@ -243,19 +254,29 @@ C. RUN IT ON YOUR OWN COMPUTER
   - PROXIES: "fixed network nearby", mobile signal quality and the schools
     screen come from where people ran Ookla speed tests, not from operator
     coverage maps. Many test tiles hold only a few tests. Terrain is a mean
-    slope from a ~38 m elevation model; road distance is straight-line to the
-    nearest mapped road (rivers not counted).
+    slope from a ~38 m elevation model; road distance is measured in a
+    straight line to the nearest mapped road, not along roads. Rivers and
+    terrain are not counted, so real travel is usually longer.
+
+  - "SERVABLE THROUGH EXISTING NETWORKS" (types A + E: network nearby + good
+    mobile signal) IS PROBABLY TOO HIGH: our 2 km school check flags 786
+    schools as having no fixed broadband nearby, about 33% fewer than the
+    1,180 schools without fibre that Parliament (Hansard) lists. A network
+    within 2 km does not guarantee the village itself is connected.
 
   - ESTIMATES: costs, people without home internet per settlement, settlement
     types, people reached per RM1m and school flags are our estimates (labelled
     Indicative or Low confidence). Each rural MOE school stands for one
-    settlement, and a district's rural households are split equally across its
-    rural schools.
+    settlement. Village size is estimated by splitting the district's offline
+    rural households equally across its rural schools (a district average).
+    Real villages vary, so some may fall on the other side of the 144
+    unconnected-household tower break-even (Residential satellite plan).
 
   - COSTS ONLY WHERE A PUBLIC UNIT COST WAS FOUND (tower, satellite, a retail
-    FWA plan). Take-up support, small cells, community Wi-Fi and microwave
-    links are "not costed (no public cost source)", so costs are never added up
-    across settlement types. The tower-vs-satellite total is a reference: the
+    FWA plan). Take-up support, community Wi-Fi and microwave links are "not
+    costed (no public cost source)"; type C (small cell or community Wi-Fi) is
+    "not costed yet: we don't have a reliable Malaysian small-cell price". So
+    costs are never added up across settlement types. The tower-vs-satellite total is a reference: the
     cost if every settlement without a nearby network were served by towers or
     satellite only.
 
@@ -274,6 +295,9 @@ C. RUN IT ON YOUR OWN COMPUTER
   - DATA YEARS DIFFER: DOSM ICTHS 2021-2025, Ookla 2026 Q3, MOE school list
     June 2022, Census 2020, OpenStreetMap Nov 2026, Hansard 11 Nov 2026 (every
     page footer lists them).
+
+  - SCHOOL LIST AGE: School list: MOE, June 2022. Some schools may have opened,
+    closed or changed since then.
 
   - LICENCES: Ookla open data and EOxCloudless imagery are CC BY-NC-SA 4.0
     (non-commercial use only); OpenStreetMap data is ODbL (district boundaries

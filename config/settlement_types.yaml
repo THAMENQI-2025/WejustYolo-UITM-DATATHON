@@ -68,7 +68,7 @@ types:
     costed: fwa             # FWA retail plan per household (costs.yaml, cited); small cell not costed
   D:
     label: "Isolated or difficult terrain"
-    rule: "no fixed network nearby; below break-even; road very far (> 5 km) or steep terrain (>= 15 deg)"
+    rule: "no fixed network nearby; below break-even; > 5 km straight-line distance to road, or steep terrain (>= 15 deg)"
     candidates: "Satellite broadband (incl. low-earth-orbit) per household, or community Wi-Fi with satellite backhaul"
     costed: satellite       # satellite per household + school terminal (costs.yaml, cited)
   C:

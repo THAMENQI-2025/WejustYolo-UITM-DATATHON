@@ -99,7 +99,8 @@ if len(sett):
         "candidate_technologies_screening for the suggested fix.",
         "settlement_type: rule-based screening (config/settlement_types.yaml); candidate technologies are a screening "
         "list, not a recommendation. mobile_quality: all Ookla mobile tiles within 2 km combined, judged only with at least 20 tests, vs the JENDELA 35 Mbps target; "
-        "terrain: mean slope within 500 m (Terrain Tiles); road: straight-line km to the nearest motorable OSM road. "
+        "terrain: mean slope within 500 m (Terrain Tiles); road_km: straight-line km to the nearest motorable OSM road, "
+        "not along roads (rivers and terrain not counted, so real travel is usually longer). "
         "All proxies. est_5yr_type_cost_rm is empty where there is no public cost source.",
         f"Data: MOE school list June 2022; Census {cyear if cyear else ui.DASH}; DOSM ICTHS {access_year}; Ookla {quarter}; "
         f"OpenStreetMap {data.osm_snapshot()} (ODbL); Terrain Tiles (AWS Open Data).",
@@ -297,6 +298,7 @@ else:
              "Ookla fixed tile within 2 km = take-up gap (proxy), not costed.",
              "The rest get a tower if enough households without home internet make it cheaper than satellite over "
              "five years; otherwise satellite.",
+             ui.village_size_note(),
              "All costs are estimates. " + ui.TAKEUP_TXT],
             data=f"MOE school list, June 2022 · Census 2020 · DOSM ICTHS {access_year} · Ookla {quarter} · config/costs.yaml")
     ui.caveat()
@@ -311,10 +313,9 @@ if not len(at_d):
                 + (f" or no map boundary (its rural schools are counted under {host})." if host else "."))
 else:
     n_ex = int(at_d.settlement_type.isin(["A", "E"]).sum())
-    ui.finding(f"{district}: {n_ex:,} of {len(at_d):,} rural settlements could use existing networks (types A and E)",
+    ui.finding(f"{district}: {n_ex:,} of {len(at_d):,} rural settlements could use existing networks (types A + E)",
                f"Settlements in {district} ({len(at_d):,}), one per rural MOE school", level=4)
-    OFFLINE_AVG = ("People offline are a district average per settlement (households split equally across rural "
-                   "schools); real villages vary.")
+    OFFLINE_AVG = ui.village_size_note()
     MQ = {"good": "Good", "weak": "Weak", "few_tests": "Too few tests", "no_tests": "No tests"}
     no_off = bool((at_d.unconnected_people.round(0) == 0).all())  # a dash, never '0 people'
     tb = pd.DataFrame({
@@ -325,7 +326,7 @@ else:
                                                  if n > 0 and ui.isnum(v) else "")
                                  for q, n, v in zip(at_d.mobile_quality, at_d.mobile_tests_2km, at_d.mobile_dl_mbps_2km)],
         "Terrain": at_d.terrain.str.capitalize().values,
-        "Road (km)": at_d.road_km.round(2).values,
+        ui.ROAD_LABEL: at_d.road_km.round(2).values,
         "Candidate technologies (screening)": at_d.candidate_technologies.values,
     }).sort_values(["Type", "Offline (est., district average)"], ascending=[True, False],
                    key=lambda c: c.map({k: i for i, k in enumerate(ui.TYPE_ORDER)}) if c.name == "Type" else c)
@@ -336,7 +337,7 @@ else:
         tb["Offline (est., district average)"] = "—"
     st.dataframe(tb, hide_index=True, width="stretch", height=min(36 * (len(tb) + 1) + 4, 460), column_config={
         "School": st.column_config.TextColumn(pinned=True, help="Each rural MOE school stands for "
-                                                                  "its village (MOE school list, June 2022)."),
+                                                                  "its village. " + ui.SCHOOL_LIST_NOTE),
         "Type": st.column_config.TextColumn(help="Settlement type (config/settlement_types.yaml): screening rules, "
                                                  "not a survey."),
         "Offline (est., district average)": (st.column_config.TextColumn(help=off_help) if no_off else
@@ -345,8 +346,8 @@ else:
                                                                  "and test-weighted mean download. Judged good or weak "
                                                                  "only with at least 20 tests (proxy)."),
         "Terrain": st.column_config.TextColumn(help="Mean slope within 500 m (Terrain Tiles): flat, hilly or steep."),
-        "Road (km)": st.column_config.NumberColumn(format="%.2f", help="Straight-line distance to the nearest "
-                                                   "motorable OpenStreetMap road."),
+        ui.ROAD_LABEL: st.column_config.NumberColumn(format="%.2f", help="Straight-line distance to the nearest "
+                                                     "motorable OpenStreetMap road. " + ui.ROAD_NOTE),
         "Candidate technologies (screening)": st.column_config.TextColumn(width="medium"),
     })
     st.caption(ui.NO_OFFLINE if no_off else OFFLINE_AVG)
@@ -358,12 +359,15 @@ else:
         f"Beyond Coverage: rural settlements in {district}, {state}; one per rural MOE school (MOE list, June 2022).",
         "ESTIMATES and PROXIES: people offline = Census households x DOSM access gap; " + OFFLINE_AVG + " Mobile = Ookla "
         f"{quarter} tiles within 2 km (judged only with >= 20 tests); terrain = Terrain Tiles slope; road = "
-        f"straight-line km to OpenStreetMap {data.osm_snapshot()} road. Candidate technologies are a screening list, "
+        f"straight-line km to OpenStreetMap {data.osm_snapshot()} road ({ui.ROAD_NOTE}) Candidate technologies are a screening list, "
         "not a recommendation."], key="dl_settlements")
     ui.what(["One row per rural settlement, named after the MOE school it is anchored on; click a column header to sort.",
              "Types follow ordered screening rules (see Method & limitations, section 5); every attribute is a proxy "
              "and people offline is an estimate.",
-             "Mobile signal combines all Ookla tiles within 2 km and is judged only with at least 20 tests."],
+             "Mobile signal combines all Ookla tiles within 2 km and is judged only with at least 20 tests.",
+             f"Types A + E ({ui.SERVABLE_TYPES}): {ui.proxy_caution()}",
+             "Straight-line distance to road: " + ui.ROAD_NOTE,
+             ui.SCHOOL_LIST_NOTE],
             data=f"MOE school list, June 2022 · DOSM ICTHS {access_year} · Ookla {quarter} · "
                  f"OpenStreetMap {data.osm_snapshot()} · Terrain Tiles")
 tab_set.__exit__(None, None, None)
@@ -374,6 +378,6 @@ ui.footer([
     "DOSM ICTHS 2024 and 2025, Table 3.1; inferred sample sizes and approximate margins of error (simple random-sampling "
     "formula) are our estimates from the published percentages",
     f"Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, {quarter} (CC BY-NC-SA 4.0)",
-    "OpenDOSM: household income (HIES), amenities, population; DOSM Census 2020; MOE school list (Jun 2022)",
+    "OpenDOSM: household income (HIES), amenities, population; DOSM Census 2020; MOE school list (June 2022)",
     "Costs: config/costs.yaml (public statements and news; estimates)",
 ])

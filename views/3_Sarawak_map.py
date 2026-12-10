@@ -79,8 +79,8 @@ ua = (st.context.headers.get("User-Agent") or "") if st.context.headers else ""
 mobile = any(k in ua for k in ("Mobi", "Android", "iPhone"))
 c1, c2 = st.columns([1, 2], vertical_alignment="bottom")
 view = c1.radio("Map", VIEWS, index=1 if mobile else 0, horizontal=True, key="sarawak_view",
-                help="3D terrain loads elevation and satellite tiles and needs a good connection. The Need score view "
-                     "is lighter." + (" Phones start on the Need score view." if mobile else ""))
+                help="3D terrain loads elevation and satellite tiles and needs a good connection. The Need score blocks "
+                     "view is lighter." + (" Phones start on the Need score blocks view." if mobile else ""))
 terrain = view == VIEWS[0]
 if not terrain:
     mode = c2.radio("Colour districts by",
@@ -109,7 +109,8 @@ if terrain:
                dot=True) for t in ui.TYPE_ORDER if t in present)
     legend += (" &nbsp;&nbsp; <span style='white-space:nowrap'><span style='display:inline-block;width:16px;"
                "border-top:2px solid #fff;outline:1px solid #888;vertical-align:3px;margin-right:5px'></span>"
-               f"District boundary</span> &nbsp;&nbsp; <span style='white-space:nowrap'>Heights exaggerated ×{tx:g}</span>")
+               f"District boundary</span> &nbsp;&nbsp; <span style='white-space:nowrap'>Heights exaggerated ×{tx:g}</span>"
+               f"<br/><span style='font-size:0.8rem'>{ui.SCHOOL_LIST_NOTE}</span>")
 else:
     if key == "largest_group":
         used = [c for c in ["A", "E", "new"] if (d.largest_group == c).any()]
@@ -261,10 +262,11 @@ if terrain:
                  for q, n, mbps in zip(pts.mobile_quality, pts.mobile_tests_2km, pts.mobile_dl_mbps_2km)]
     pts["t4"] = [f"Terrain: {t} (mean slope {sl:.0f}°)" if isinstance(t, str) else "Terrain: missing"
                  for t, sl in zip(pts.terrain, pts.slope_mean_deg)]
-    pts["t5"] = [f"Road: {r.replace('_', ' ')} ({'under 0.1' if km < 0.1 else f'{km:,.1f}'} km to nearest mapped road)"
+    pts["t5"] = [f"Straight-line distance to road: {'under 0.1' if km < 0.1 else f'{km:,.1f}'} km "
+                 f"({r.replace('_', ' ')}; not along roads)"
                  if isinstance(r, str)
-                 else "Road: missing" for r, km in zip(pts.road, pts.road_km)]
-    pts["t6"] = ["Estimated people without home internet (district average): " + ui.fmt_num(v)
+                 else "Straight-line distance to road: missing" for r, km in zip(pts.road, pts.road_km)]
+    pts["t6"] = ["People without home internet: " + ui.fmt_num(v) + " · " + ui.VILLAGE_EST_SHORT
                  for v in pts.unconnected_people]
     # satellite cost = terminals for unconnected households + one Business terminal for the school (costs.yaml);
     # where the school's link is most of the cost, say so
@@ -272,7 +274,8 @@ if terrain:
     school_link = sat_cfg["kit_rm"] + 60 * sat_cfg["monthly_rm"]["business_from"]
     pts["t7"] = ["Five-year cost (estimate): "
                  + (("none (no households here lack home internet)" if round(v) == 0
-                     else f"{ui.fmt_rm(v)}, {ui.cost_basis_short(b_)}") if bool(ok) and ui.isnum(v) else ui.NOT_COSTED)
+                     else f"{ui.fmt_rm(v)}, {ui.cost_basis_short(b_)}") if bool(ok) and ui.isnum(v)
+                    else (ui.TYPE_C_SHORT if t == "C" else ui.NOT_COSTED))
                  + (f"; includes the school's satellite link ({ui.fmt_rm(school_link)})"
                     if t == "D" and ui.isnum(v) and v > 0 and school_link / v > 0.5 else "")
                  for t, ok, v, b_ in zip(pts.settlement_type, pts.type_costed, pts.type_cost_5yr_rm, pts.type_cost_basis)]
@@ -361,10 +364,13 @@ weights_txt = ", ".join("{} {}".format(k_.replace("_", " "), v["weight"]) for k_
 if terrain:
     ui.what([f"Sarawak's terrain: satellite image on elevation, heights exaggerated ×{tx:g}.",
              "Each dot is a rural settlement (school location): a rural MOE school standing for the village around it.",
+             ui.SCHOOL_LIST_NOTE,
              "Colour = settlement type, from simple rules on fixed network nearby, demand, mobile signal, terrain and "
              "road distance (all proxies; see Method & limitations).",
-             "Hover a dot for its type, candidate technologies (screening), mobile signal, terrain, road distance, "
-             "estimated people without home internet and five-year cost where costed.",
+             "Hover a dot for its type, candidate technologies (screening), mobile signal, terrain, straight-line "
+             "distance to road, estimated people without home internet and five-year cost where costed.",
+             ui.village_size_note(),
+             "Road distance: " + ui.ROAD_NOTE,
              "Hills and forest help explain why many inland settlements are far from any network and costly to reach.",
              ui.TAKEUP_TXT],
             data=f"MOE school list, June 2022 · Census {cyear if cyear else ui.DASH} · DOSM ICTHS {access_year} · "
@@ -415,19 +421,23 @@ with st.expander("Table view"):
                                                   "settlements (one per rural MOE school), with its share (for type A "
                                                   "this is the take-up share); proxy-based estimate"),
         ("servable_pct", "A + E (%)", ".0f", "Share of rural settlements servable through existing networks "
-                                                         "(types A + E: take-up support or home broadband over the "
-                                                         "mobile network), proxy-based estimate"),
+                                                         f"({ui.SERVABLE_TYPES}: take-up support or home broadband "
+                                                         "over the mobile network), proxy-based estimate, probably "
+                                                         "too high"),
     ], download="beyond_coverage_sarawak_districts.csv", notes=[
         "Beyond Coverage: Sarawak districts on the map, sorted by need (Need score = Connectivity Gap Index).",
         "Need rank range: 5th-95th percentile over 1,000 random index weightings. MOE (pp): our approximate margin of "
         "error (simple random-sampling formula), shown only for small-sample districts; not a DOSM figure.",
         "Most common settlement type and A + E (%) (servable through existing networks) are ESTIMATES from proxies "
         "(take-up = an Ookla fixed tile within 2 km; types from config/settlement_types.yaml).",
+        "A + E (%) = " + ui.SERVABLE_TYPES + ". " + ui.proxy_caution(),
         f"Data: DOSM ICTHS {access_year}; Ookla {quarter}; HIES 2024; Census 2020; MOE school list June 2022; "
         "config/costs.yaml.",
     ])
-    ui.what("All Sarawak districts on the map, sorted by need. Need rank range: 5th–95th percentile over random "
-            "index weightings. Margin of error: our approximate estimate, shown only for small-sample districts.",
+    ui.what(["All Sarawak districts on the map, sorted by need.",
+             "Need rank range: 5th–95th percentile over random index weightings. Margin of error: our approximate "
+             "estimate, shown only for small-sample districts.",
+             f"A + E (%) = {ui.SERVABLE_TYPES}. {ui.proxy_caution()}"],
             data=f"DOSM ICTHS {access_year} · Ookla {quarter} · HIES 2024 · costing (Census 2020, MOE list June 2022)")
 
 ui.next_step("views/4_District_detail.py", "District profile",

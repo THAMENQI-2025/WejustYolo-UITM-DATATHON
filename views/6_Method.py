@@ -107,7 +107,7 @@ rows = [
     ("Tower capex per site", f"RM{t['capex_per_site_rm']['central']:,} (high RM{t['capex_per_site_rm']['high']:,})", "; ".join(t["capex_notes"])),
     ("Tower opex per year", f"RM{t['opex_per_site_per_year_rm']:,}", t["opex_source"]),
     ("Tower, 5-year cost", f"RM{tower5:,.0f}", "capex + 5 × opex"),
-    ("Satellite kit / month (Residential, Lite)", f"RM{s['kit_rm']:,} / RM{s['monthly_rm']['residential']} , RM{s['monthly_rm']['residential_lite']}", "; ".join(s["notes"])),
+    ("Satellite kit / month (Residential, Lite)", f"RM{s['kit_rm']:,} / RM{s['monthly_rm']['residential']} (Lite RM{s['monthly_rm']['residential_lite']})", "; ".join(s["notes"])),
     ("Satellite, 5-year per household", f"RM{sat5['residential']:,} (Lite RM{sat5['residential_lite']:,})", "kit + 60 months"),
     ("Satellite, 5-year per school (Business from)", f"RM{school5:,}", "kit + 60 × Business 'from' price (derived)"),
     ("Fibre PoP capex (upper-bound cost sensitivity only; not a recommendation)", f"RM{f['capex_per_site_rm']['central']:,}", "; ".join(f["notes"]) + "; running cost UNSOURCED"),
@@ -164,6 +164,7 @@ Added after **expert feedback from a telecom industry expert** (Nov 2026): rathe
 by demand, distance to existing networks, current service quality and terrain, then match a technology mix.
 
 - **One settlement per rural MOE school** ({len(cl):,}). Rules are applied in order; the first match wins, so each settlement has exactly one type.
+- **{ui.SCHOOL_LIST_NOTE}**
 - **Candidate technologies are a screening list**, not a recommendation. A site survey decides.
 """)
 ui.table(pd.DataFrame([{"type": f"{k}. {v['label']}", "rule": v["rule"], "tech": v["candidates"]}
@@ -173,11 +174,11 @@ ui.what("Settlement types, their rules and candidate technologies (config/settle
         data="config/settlement_types.yaml")
 st.markdown(f"""
 **Inputs (all proxies, computed in scripts/build_settlements.py and cached; never fetched by the app)**
-- **Demand:** estimated households and people without home internet (Census 2020 households × DOSM ICTHS {int(gi.access_year.max())} access gap).
+- **Demand:** estimated households and people without home internet (Census 2020 households × DOSM ICTHS {int(gi.access_year.max())} access gap). {ui.village_size_note()}
 - **Fixed network nearby:** an Ookla fixed tile within 2 km (existing proxy).
 - **Mobile signal:** all Ookla {gi.ookla_quarter.iloc[0]} mobile tiles within {mq['search_km']} km combined (total tests, test-weighted mean download). Judged only with at least {mq['min_tests']} tests: single tiles with 1–3 tests are too noisy. *Good* = mean download ≥ {mq['good_min_mbps']} Mbps, the [JENDELA Phase 1 mobile speed target]({mq['source_url']}) (also a mean, from Ookla); *weak* = below; *too few tests* = 1–{mq['min_tests'] - 1} tests; *no tests* = no tile within {mq['search_km']} km (not proof of no signal).
 - **Terrain:** mean slope within {tr['radius_m']} m from [Terrain Tiles]({tr['source_url']}) (zoom {tr['zoom']}, ~38 m, SRTM-based). Flat < {tr['flat_max_deg']}°, hilly {tr['flat_max_deg']}–{tr['steep_min_deg']}°, steep ≥ {tr['steep_min_deg']}°.
-- **Road distance:** straight line to the nearest motorable road in [OpenStreetMap]({rd['source_url']}) (Geofabrik extract, {data.osm_snapshot()}, ODbL; tracks and paths excluded). Near ≤ {rd['near_max_km']} km, far {rd['near_max_km']}–{rd['very_far_min_km']} km, very far > {rd['very_far_min_km']} km.
+- **Road distance:** straight line to the nearest motorable road in [OpenStreetMap]({rd['source_url']}) (Geofabrik extract, {data.osm_snapshot()}, ODbL; tracks and paths excluded). Near ≤ {rd['near_max_km']} km, far {rd['near_max_km']}–{rd['very_far_min_km']} km, very far > {rd['very_far_min_km']} km. Shown as *{ui.ROAD_LABEL}*: {ui.ROAD_NOTE}
 - **Break-even (type B):** households without home internet ≥ the tower vs satellite break-even (section 4).
 """)
 tsum = data.csv("settlement_types_summary")
@@ -186,8 +187,8 @@ ppl = tsum.pivot_table(index="settlement_type", columns="scope", values="people_
 piv["people_mys"] = piv.settlement_type.map(ppl.get("All Malaysia", {}))
 piv["people_sar"] = piv.settlement_type.map(ppl.get("Sarawak", {}))
 cst = tsum[tsum.scope == "All Malaysia"].set_index("settlement_type")
-piv["cost"] = [ui.fmt_rm(cst.type_cost_5yr_rm.get(k)) if ui.isnum(cst.type_cost_5yr_rm.get(k)) else ui.NOT_COSTED
-               for k in piv.settlement_type]
+piv["cost"] = [ui.fmt_rm(cst.type_cost_5yr_rm.get(k)) if ui.isnum(cst.type_cost_5yr_rm.get(k))
+               else (ui.TYPE_C_NOT_COSTED if k == "C" else ui.NOT_COSTED) for k in piv.settlement_type]
 piv["basis"] = piv.settlement_type.map(cst.type_cost_basis)
 piv = piv.sort_values("settlement_type", key=lambda x: x.map({k: i for i, k in enumerate(ui.TYPE_ORDER)}))
 ui.table(piv, [("settlement_type", "Type", None), ("type_label", "Name", None),
@@ -214,7 +215,7 @@ st.markdown("""
 - **No tower locations and no fibre routes:** neither is public, so "network nearby" relies on where people ran speed tests.
 - **No indoor signal:** Ookla tests and coverage figures say little about signal inside buildings.
 - **Terrain is a proxy:** slope near the school, not a line-of-sight or radio model; forest cover is not included.
-- **Road distance is straight-line** and depends on how complete OpenStreetMap is in rural Borneo; rivers are not counted.
+- **Road distance is straight-line**, not along roads, and depends on how complete OpenStreetMap is in rural Borneo; rivers and terrain are not counted, so real travel is usually longer.
 """)
 
 # --- 6. Confidence labels
@@ -237,11 +238,12 @@ st.markdown(f"""
 - **Boundaries:** Sarawak uses unofficial OpenStreetMap boundaries; Siburan and Membakut have none.
 - **Data years differ:** 2020 to {gi.ookla_quarter.iloc[0]}.
 - **Costs are estimates** from public statements and news, not engineering quotes.
-- **Simple settlement model:** households assumed equal across a district's rural schools.
+- **Simple settlement model:** households assumed equal across a district's rural schools. {ui.village_size_note()}
+- **School list age:** {ui.SCHOOL_LIST_NOTE}
 - **Cost screen, not cost-benefit:** towers and satellite are different services.
 - **3D view is context only:** no line-of-sight or signal model.
 - **Satellite in practice:** needs power and clear sky; the monthly fee is a real cost; no mobile coverage.
-- **Take-up proxy may be too generous:** the same proxy undercounted schools without fibre by about {abs(tot.pct_diff_2km):.0f}%, so the main cost is likely understated.
+- **Take-up proxy may be too generous:** the same proxy undercounted schools without fibre by about {abs(tot.pct_diff_2km):.0f}%, so the share servable through existing networks (types A + E) is probably too high and the main cost is likely understated.
 - **Settlement types are a screen:** rules and proxies, not a site survey or radio plan (section 5).
 - **Fibre PoPs** appear only as an upper-bound cost sensitivity.
 - **Licences:** Ookla CC BY-NC-SA 4.0 (non-commercial); OSM boundaries ODbL.
@@ -270,7 +272,7 @@ st.markdown(f"Data notes for every file: [data/README.md]({REPO}/blob/main/data/
 
 ui.footer([
     f"Network coverage of populated areas (mainly outdoor): [{facts['source_name']}]({facts['source_url']})",
-    "DOSM ICTHS 2024–2025; OpenDOSM (income, population, amenities); DOSM Census 2020; MOE school list (Jun 2022)",
+    "DOSM ICTHS 2024–2025; OpenDOSM (income, population, amenities); DOSM Census 2020; MOE school list (June 2022)",
     f"Speedtest® by Ookla® Global Fixed and Mobile Network Performance Maps, {gi.ookla_quarter.iloc[0]} (CC BY-NC-SA 4.0)",
     "Hansard, Dewan Rakyat, 11 Nov 2026; costs: config/costs.yaml",
 ], osm=True)

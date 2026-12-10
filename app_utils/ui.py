@@ -195,6 +195,46 @@ def caveat(text: str = COST_SCREEN) -> None:
 # shown with a dash where a district has no rural people without home internet (never '0 people')
 NO_OFFLINE = "DOSM data show no rural households without home internet here (or no rural settlements)."
 
+# --- finals wording notes (CHANGELOG_FINALS.md): text only; every number is read from data/ or config/ ---
+SERVABLE_TYPES = "types A + E: network nearby + good mobile signal"
+TYPE_C_NOT_COSTED = "Not costed yet: we don't have a reliable Malaysian small-cell price."
+TYPE_C_SHORT = "not costed yet (no reliable Malaysian small-cell price)"
+ROAD_LABEL = "Straight-line to road (km)"
+ROAD_NOTE = ("Measured in a straight line, not along roads. Rivers and terrain are not counted, so real travel "
+             "is usually longer.")
+SCHOOL_LIST_NOTE = "School list: MOE, June 2022. Some schools may have opened, closed or changed since then."
+VILLAGE_EST_SHORT = "Est. (district average)"
+
+
+def proxy_caution() -> str:
+    """Caution on the 'servable through existing networks' share; figures read from schools_validation.csv."""
+    from app_utils import data  # lazy: data does not import ui
+    v = data.csv("schools_validation")
+    t = v[v.state.str.startswith("Total")]
+    if t.empty:
+        return ("Caution: this share is probably too high. A network within 2 km does not guarantee the village "
+                "itself is connected.")
+    t = t.iloc[0]
+    return (f"Caution: this share is probably too high. Our 2 km school check flags {int(t.est_2km):,} schools as "
+            f"having no fixed broadband nearby, about {abs(t.pct_diff_2km):.0f}% fewer than the "
+            f"{int(t.hansard_no_fibre):,} schools without fibre that Parliament (Hansard) lists. A network within 2 km "
+            "does not guarantee the village itself is connected.")
+
+
+def village_size_note() -> str:
+    """Equal-split caveat; the break-even is read from config/costs.yaml (same formula as the Method page)."""
+    from app_utils.explainers import _thresholds  # lazy: explainers imports ui
+    be = _thresholds()["breakeven"]
+    return ("Village size is estimated by splitting the district's offline rural households equally across its "
+            "rural schools (a district average). Real villages vary, so some may fall on the other side of the "
+            f"{be:.0f} unconnected-household tower break-even (Residential satellite plan).")
+
+
+def small_note(text: str) -> None:
+    """A short note in small grey text (caution, data-vintage notes)."""
+    st.markdown(f"<div style='color:{INK_2};font-size:0.82rem;margin:-0.3rem 0 0.7rem 0'>{text}</div>",
+                unsafe_allow_html=True)
+
 
 def see_method_costs() -> None:
     """Short pointer to the cost caveats on Method & limitations (instead of repeating the disclaimer)."""
@@ -622,8 +662,8 @@ def action_plan(r, fixes: dict, *, n_national, n_state, host: str | None, source
                     elif t.settlement_type == "D" and round(t.people) == 0:
                         cost = f"{fmt_rm(t.cost)}: the school's satellite link only (estimate)"
                 else:
-                    cost = NOT_COSTED
-                ppl = (_stat(fmt_num(t.people), "people offline (est.)") if round(t.people) > 0
+                    cost = TYPE_C_NOT_COSTED if t.settlement_type == "C" else NOT_COSTED
+                ppl = (_stat(fmt_num(t.people), "people offline (est., district average)") if round(t.people) > 0
                        else f"<div style='font-size:0.78rem;color:{INK_2};max-width:11rem'>{none_lack}</div>")
                 cards.append(type_card(t.settlement_type, t.type_label,
                                        _stat(f"{int(t.n):,}", "settlement" + ("" if int(t.n) == 1 else "s")) + ppl,
