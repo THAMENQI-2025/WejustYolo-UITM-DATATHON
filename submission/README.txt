@@ -103,8 +103,10 @@ B. PAGE-BY-PAGE GUIDE (follow the menu from top to bottom)
       rural fixed broadband.
     - Tabs:
         * "What would close the gap" (opens first: a bar of where the rural
-          settlements fall by type, a collapsible "How settlements are grouped"
-          flow, and the settlement-type table; switch All Malaysia / Sarawak)
+          settlements fall by type — with a caution note that the "network
+          nearby" share may be overstated compared with Parliament's Hansard
+          school figures — a collapsible "How settlements are grouped" flow,
+          and the settlement-type table; switch All Malaysia / Sarawak)
         * "By state"
         * "Urban vs rural"
         * "Trend" (pick an area and indicator)
@@ -180,7 +182,9 @@ B. PAGE-BY-PAGE GUIDE (follow the menu from top to bottom)
       without a nearby network were served by towers or satellite only;
       sensitivity cases are listed inside the panel.
     - Budget planner: move the slider to set a five-year budget; districts are
-      funded in order of need. A screening tool, not a funding recommendation.
+      funded in order of need (the 721 Type C villages are "not costed"
+      directly, so the planner uses tower/satellite reference costs for them
+      as an upper estimate). A screening tool, not a funding recommendation.
 
 
   ---- ABOUT THE DATA ----
@@ -273,7 +277,9 @@ C. RUN IT ON YOUR OWN COMPUTER
 
   - DATA YEARS DIFFER: DOSM ICTHS 2021-2025, Ookla 2026 Q3, MOE school list
     June 2022, Census 2020, OpenStreetMap Nov 2026, Hansard 11 Nov 2026 (every
-    page footer lists them).
+    page footer lists them). Because the MOE school list is from June 2022
+    while survey and speed data are from 2025-2026, schools opened, closed or
+    relocated since mid-2022 are not reflected.
 
   - LICENCES: Ookla open data and EOxCloudless imagery are CC BY-NC-SA 4.0
     (non-commercial use only); OpenStreetMap data is ODbL (district boundaries
@@ -284,5 +290,26 @@ C. RUN IT ON YOUR OWN COMPUTER
     expert feedback from a telecom industry expert (Nov 2026). Candidate
     technologies are a screening list, not a recommendation; a site survey
     decides.
+
+================================================================================
+5.5  CHANGELOG
+================================================================================
+
+  2026-12-10  (Dashboard wording and label clarifications; no data or formula changes)
+  ----------------------------------------------------------------------------------
+  1. Network-nearby caution note: added a caution note beside the "network nearby"
+     share (Types A + E) noting it may be overstated, based on the Hansard
+     school comparison shown in the dashboard.
+  2. Type C costing clarification: clarified that the 721 Type C villages are
+     "not costed", and that the budget planner applies tower/satellite
+     reference costs to them as an upper estimate.
+  3. Village size note: added a note that village sizes (people offline per
+     settlement) are equal-split estimates across rural schools in each district.
+  4. Road distance label & river caveat: renamed the distance column to
+     "straight-line distance to road" and noted that rivers are not counted.
+  5. School list date & time gap: showed the June 2022 date of the MOE school
+     list more clearly and noted the time gap against 2025-2026 datasets.
+  6. Copy & label cleanup: fixed minor typos and standardized UI labels across
+     dashboard views.
 
 ================================================================================
