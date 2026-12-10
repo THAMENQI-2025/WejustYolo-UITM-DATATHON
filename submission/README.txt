@@ -100,7 +100,7 @@ B. PAGE-BY-PAGE GUIDE (follow the menu from top to bottom)
       nearby + good mobile signal" and carries a caution that it is probably
       too high (our 2 km school check flags 786 schools as having no fixed
       broadband nearby, about 33% fewer than the 1,180 schools without fibre
-      that Parliament lists).
+      that Parliament lists for these 6 states; in Sarawak, 443 vs 759).
     - "Covered is not the same as connected": the network reaches 99.71% of
       populated areas (mainly outdoor), yet some rural homes are still offline.
       Two different indicators, not a measured gap.
@@ -261,8 +261,9 @@ C. RUN IT ON YOUR OWN COMPUTER
   - "SERVABLE THROUGH EXISTING NETWORKS" (types A + E: network nearby + good
     mobile signal) IS PROBABLY TOO HIGH: our 2 km school check flags 786
     schools as having no fixed broadband nearby, about 33% fewer than the
-    1,180 schools without fibre that Parliament (Hansard) lists. A network
-    within 2 km does not guarantee the village itself is connected.
+    1,180 schools without fibre that Parliament (Hansard) lists for these 6
+    states. In Sarawak, the check flags 443 schools vs 759 in Hansard. A
+    network within 2 km does not guarantee the village itself is connected.
 
   - ESTIMATES: costs, people without home internet per settlement, settlement
     types, people reached per RM1m and school flags are our estimates (labelled

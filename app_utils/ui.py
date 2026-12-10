@@ -215,10 +215,14 @@ def proxy_caution() -> str:
         return ("Caution: this share is probably too high. A network within 2 km does not guarantee the village "
                 "itself is connected.")
     t = t.iloc[0]
+    n_states = v[~v.state.str.startswith("Total")].shape[0]
+    sw = v[v.state == "Sarawak"]
+    sarawak = (f" In Sarawak, the check flags {int(sw.iloc[0].est_2km):,} schools vs "
+               f"{int(sw.iloc[0].hansard_no_fibre):,} in Hansard." if not sw.empty else "")
     return (f"Caution: this share is probably too high. Our 2 km school check flags {int(t.est_2km):,} schools as "
             f"having no fixed broadband nearby, about {abs(t.pct_diff_2km):.0f}% fewer than the "
-            f"{int(t.hansard_no_fibre):,} schools without fibre that Parliament (Hansard) lists. A network within 2 km "
-            "does not guarantee the village itself is connected.")
+            f"{int(t.hansard_no_fibre):,} schools without fibre that Parliament (Hansard) lists for these "
+            f"{n_states} states.{sarawak} A network within 2 km does not guarantee the village itself is connected.")
 
 
 def village_size_note() -> str:
